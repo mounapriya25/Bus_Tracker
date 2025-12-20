@@ -76,14 +76,21 @@ const driver=mg.Schema({
         required:true,
         trim:true
     },
-    mobileno:{
-        type:Number,
-        required:true,
-        max:[10,"Phone number must contain 10 digits"]
-    },
+    mobileno: {
+  type: String,
+  required: true,
+  trim: true,
+  match: [/^\d{10}$/, "Mobile number must contain exactly 10 digits"]
+},
+
     settingsId:{
         type:mg.Schema.Types.ObjectId,
         ref:"Settings",
+        
+    },
+    location:{
+        type:mg.Schema.Types.ObjectId,
+        ref:"Location",
         
     },
 
@@ -181,10 +188,11 @@ const route=mg.Schema({
 const Route=mg.model("Route",route)
 
 const location=mg.Schema({
-    busId:{
+    driverId:{
         type:mg.Schema.Types.ObjectId,
         ref:"Driver",
         required:true,
+        unique:true,
     },
     latitude:{
         type:Number,
@@ -198,13 +206,11 @@ const location=mg.Schema({
     },
     speed:{
         type:Number,
-        required:true,
         trim:true
     },
     updatedAt:{
         type:Date,
         required:true,
-        trim:true,
         default:Date.now
     }
 })
@@ -216,10 +222,10 @@ const notification=mg.Schema({
         ref:"Bus",
         required:true,
     },
-    receiver:{
-        type:mg.Schema.Types.ObjectId,
-        ref:"Student",
-        
+    title:{
+        type:String,
+        required:true,
+        trim:true
     },
     message:{
         type:String,
@@ -228,7 +234,7 @@ const notification=mg.Schema({
     },
     type:{
         type:String,
-        enum:["BusArrival","Emergency","general"],
+        enum:["Arrival","Emergency","Delay","Route Change"],
         required:true,
         trim:true
     },
@@ -237,8 +243,56 @@ const notification=mg.Schema({
         required:true,
         trim:true,
         default:Date.now
-    }
+    },
+    recieverType: {
+    type: String,
+    enum: ["All", "Students", "Driver", "Admin"],
+    default: "All",
+  },
+  read: {
+    type: Boolean,
+    default: false,
+  },
+  priority: {
+    type: String,
+    enum: ["Low", "Medium", "High"],
+    default: "Low",
+  },
 })
 const Notifications=mg.model("Notifications",notification)
-module.exports={Student,Settings,Notifications,Bus,Location,Driver,Route}
+
+const admin=mg.Schema({
+    name:{
+        type:String,
+        required:true,
+        trim:true
+    },
+    email:{
+        type:String,
+        required:true,
+        trim:true,
+        unique:true,
+
+    },
+    password:{
+        type:String,
+        required:true,
+        trim:true
+    },
+    mobileno:{
+        type:Number,
+        required:true,
+        max:[10,"Phone number must contain 10 digits"],
+        match: [/^\d{10}$/, "Phone number must contain 10 digits"],
+    },
+    settingsId:{
+        type:mg.Schema.Types.ObjectId,
+        ref:"Settings",
+        
+    },
+
+})
+const Admin=mg.model("Admin",admin)
+
+module.exports={Student,Settings,Notifications,Bus,Location,Driver,Route,Admin}
 
